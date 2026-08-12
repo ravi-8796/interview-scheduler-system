@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Schedule Interview - Interview Scheduler</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #2c3e50;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+            color: white;
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 650px;
+            margin: 40px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .top-section h2 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #2563eb;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #1d4ed8;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 5px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 4px rgba(37,99,235,0.25);
+        }
+
+        /* Validation Error */
+
+        .error {
+            display: block;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .save-btn:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 600px) {
+            .top-section {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>Interview Scheduler System</h1>
+    <p>Schedule and manage candidate interviews</p>
+</div>
+
+<div class="container">
+
+    <div class="top-section">
+
+        <h2>📅 Schedule Interview</h2>
+
+        <a href="/" class="back-btn">
+            ← Back to Home
+        </a>
+
+    </div>
+
+
+    <!-- ================= NEW INTERVIEW ================= -->
+
+    <form th:if="${!isEdit}"
+          th:object="${interview}"
+          action="/interview/save"
+          method="post">
+
+        <!-- Candidate Name -->
+
+        <label>Candidate Name</label>
+
+        <input type="text"
+               th:field="*{candidateName}"
+               placeholder="Enter candidate name">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('candidateName')}"
+              th:errors="*{candidateName}">
+        </span>
+
+
+        <!-- Interviewer Name -->
+
+        <label>Interviewer Name</label>
+
+        <input type="text"
+               th:field="*{interviewerName}"
+               placeholder="Enter interviewer name">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('interviewerName')}"
+              th:errors="*{interviewerName}">
+        </span>
+
+
+        <!-- Interview Date -->
+
+        <label>Interview Date</label>
+
+        <input type="date"
+               th:field="*{interviewDate}">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('interviewDate')}"
+              th:errors="*{interviewDate}">
+        </span>
+
+
+        <!-- Interview Time -->
+
+        <label>Interview Time</label>
+
+        <input type="time"
+               th:field="*{interviewTime}">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('interviewTime')}"
+              th:errors="*{interviewTime}">
+        </span>
+
+
+        <!-- Status -->
+
+        <label>Status</label>
+
+        <select th:field="*{status}">
+
+            <option value="Scheduled">
+                Scheduled
+            </option>
+
+            <option value="Completed">
+                Completed
+            </option>
+
+            <option value="Cancelled">
+                Cancelled
+            </option>
+
+        </select>
+
+        <span class="error"
+              th:if="${#fields.hasErrors('status')}"
+              th:errors="*{status}">
+        </span>
+
+
+        <button type="submit" class="save-btn">
+            📅 Schedule Interview
+        </button>
+
+    </form>
+
+
+    <!-- ================= EDIT INTERVIEW ================= -->
+
+    <form th:if="${isEdit}"
+          th:object="${interview}"
+          th:action="@{/interview/update/{id}(id=${interview.id})}"
+          method="post">
+
+
+        <!-- Candidate Name -->
+
+        <label>Candidate Name</label>
+
+        <input type="text"
+               th:field="*{candidateName}"
+               placeholder="Enter candidate name">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('candidateName')}"
+              th:errors="*{candidateName}">
+        </span>
+
+
+        <!-- Interviewer Name -->
+
+        <label>Interviewer Name</label>
+
+        <input type="text"
+               th:field="*{interviewerName}"
+               placeholder="Enter interviewer name">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('interviewerName')}"
+              th:errors="*{interviewerName}">
+        </span>
+
+
+        <!-- Interview Date -->
+
+        <label>Interview Date</label>
+
+        <input type="date"
+               th:field="*{interviewDate}">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('interviewDate')}"
+              th:errors="*{interviewDate}">
+        </span>
+
+
+        <!-- Interview Time -->
+
+        <label>Interview Time</label>
+
+        <input type="time"
+               th:field="*{interviewTime}">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('interviewTime')}"
+              th:errors="*{interviewTime}">
+        </span>
+
+
+        <!-- Status -->
+
+        <label>Status</label>
+
+        <select th:field="*{status}">
+
+            <option value="Scheduled">
+                Scheduled
+            </option>
+
+            <option value="Completed">
+                Completed
+            </option>
+
+            <option value="Cancelled">
+                Cancelled
+            </option>
+
+        </select>
+
+        <span class="error"
+              th:if="${#fields.hasErrors('status')}"
+              th:errors="*{status}">
+        </span>
+
+
+        <button type="submit" class="save-btn">
+            💾 Update Interview
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

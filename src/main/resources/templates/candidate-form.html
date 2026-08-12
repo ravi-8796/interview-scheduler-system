@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Candidate - Interview Scheduler</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #2c3e50;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb, #1e3a8a);
+            color: white;
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 650px;
+            margin: 40px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .top-section h2 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #2563eb;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #1d4ed8;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 5px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 4px rgba(37,99,235,0.25);
+        }
+
+        /* Validation Error */
+
+        .error {
+            display: block;
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .save-btn:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 600px) {
+
+            .top-section {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+
+    <h1>Interview Scheduler System</h1>
+
+    <p>Candidate Management Portal</p>
+
+</div>
+
+
+<div class="container">
+
+    <div class="top-section">
+
+        <!-- ADD TITLE -->
+
+        <h2 th:if="${candidate.id == null}">
+            👤 Add Candidate
+        </h2>
+
+        <!-- EDIT TITLE -->
+
+        <h2 th:if="${candidate.id != null}">
+            ✏️ Edit Candidate
+        </h2>
+
+        <a href="/" class="back-btn">
+            ← Back to Home
+        </a>
+
+    </div>
+
+
+    <!-- ================================================= -->
+    <!-- ADD CANDIDATE -->
+    <!-- ================================================= -->
+
+    <form th:if="${candidate.id == null}"
+          th:object="${candidate}"
+          action="/candidate/save"
+          method="post">
+
+        <!-- NAME -->
+
+        <label>Name</label>
+
+        <input type="text"
+               th:field="*{name}"
+               placeholder="Enter candidate name">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('name')}"
+              th:errors="*{name}">
+        </span>
+
+
+        <!-- EMAIL -->
+
+        <label>Email</label>
+
+        <input type="email"
+               th:field="*{email}"
+               placeholder="Enter email address">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('email')}"
+              th:errors="*{email}">
+        </span>
+
+
+        <!-- PHONE -->
+
+        <label>Phone</label>
+
+        <input type="text"
+               th:field="*{phone}"
+               placeholder="Enter 10 digit phone number">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('phone')}"
+              th:errors="*{phone}">
+        </span>
+
+
+        <!-- SKILLS -->
+
+        <label>Skills</label>
+
+        <input type="text"
+               th:field="*{skills}"
+               placeholder="e.g. Java, Spring Boot, MySQL">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('skills')}"
+              th:errors="*{skills}">
+        </span>
+
+
+        <!-- EXPERIENCE -->
+
+        <label>Experience (Years)</label>
+
+        <input type="number"
+               th:field="*{experience}"
+               min="0"
+               placeholder="Enter experience">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('experience')}"
+              th:errors="*{experience}">
+        </span>
+
+
+        <button type="submit" class="save-btn">
+            💾 Save Candidate
+        </button>
+
+    </form>
+
+
+    <!-- ================================================= -->
+    <!-- EDIT CANDIDATE -->
+    <!-- ================================================= -->
+
+    <form th:if="${candidate.id != null}"
+          th:object="${candidate}"
+          th:action="@{/candidate/update/{id}(id=${candidate.id})}"
+          method="post">
+
+        <!-- NAME -->
+
+        <label>Name</label>
+
+        <input type="text"
+               th:field="*{name}"
+               placeholder="Enter candidate name">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('name')}"
+              th:errors="*{name}">
+        </span>
+
+
+        <!-- EMAIL -->
+
+        <label>Email</label>
+
+        <input type="email"
+               th:field="*{email}"
+               placeholder="Enter email address">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('email')}"
+              th:errors="*{email}">
+        </span>
+
+
+        <!-- PHONE -->
+
+        <label>Phone</label>
+
+        <input type="text"
+               th:field="*{phone}"
+               placeholder="Enter 10 digit phone number">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('phone')}"
+              th:errors="*{phone}">
+        </span>
+
+
+        <!-- SKILLS -->
+
+        <label>Skills</label>
+
+        <input type="text"
+               th:field="*{skills}"
+               placeholder="e.g. Java, Spring Boot, MySQL">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('skills')}"
+              th:errors="*{skills}">
+        </span>
+
+
+        <!-- EXPERIENCE -->
+
+        <label>Experience (Years)</label>
+
+        <input type="number"
+               th:field="*{experience}"
+               min="0"
+               placeholder="Enter experience">
+
+        <span class="error"
+              th:if="${#fields.hasErrors('experience')}"
+              th:errors="*{experience}">
+        </span>
+
+
+        <button type="submit" class="save-btn">
+            💾 Update Candidate
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>
